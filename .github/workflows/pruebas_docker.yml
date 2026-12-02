@@ -33,7 +33,7 @@ jobs:
 
     steps:
       - name: Descargar el codigo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Instalar el cliente de PostgreSQL 18
         run: |
