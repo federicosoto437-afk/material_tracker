@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   get "conciliacion", to: "conciliacion#index"
   get "reportes/inventario", to: "reportes#inventario", as: :reporte_inventario
   get "reportes/bandas", to: "reportes#bandas", as: :reporte_bandas
+  get "reportes/maestro_detalle", to: "reportes#maestro_detalle", as: :reporte_maestro_detalle
   post "reportes/bandas/actualizar", to: "reportes#actualizar", as: :actualizar_reporte_bandas
 
   constraints(->(request) { User.find_by(id: request.session[:user_id])&.role == "admin" }) do

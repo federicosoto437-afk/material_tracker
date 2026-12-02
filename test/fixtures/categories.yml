@@ -1,8 +1,17 @@
+obra_gris:
+  name: Obra gris
+
+estructura:
+  name: Estructura
+
 cementos:
   name: Cementos
+  parent: obra_gris
 
 aceros:
   name: Aceros
+  parent: estructura
 
 agregados:
   name: Agregados
+  parent: obra_gris

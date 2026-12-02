@@ -32,3 +32,15 @@ tfoot th { background: #eef1f5; }
 .reporte-bandas tr.banda-grupo th { background: #e8eef6; color: #1f3a5f; }
 .reporte-bandas tr.banda-pie-grupo td { background: #f3f4f6; font-weight: 600; text-align: right; }
 .reporte-bandas tfoot.banda-pie-documento th { background: #1f3a5f; color: #fff; text-align: right; }
+.nota { color: #4b5563; }
+table.maestro tr.seleccionada td { background: #e8eef6; font-weight: 600; }
+table.maestro td a { color: #1f3a5f; }
+.detalle-encabezado { background: #fff; border-left: 6px solid #2563eb; padding: 12px 16px; margin-bottom: 12px; }
+.detalle-encabezado h2 { margin: 0 0 6px; }
+.detalle-encabezado p { margin: 0 0 10px; color: #4b5563; }
+.casilla { display: flex; align-items: center; gap: 6px; }
+small.contacto { display: block; color: #6b7280; }
+ul.existencias { margin: 6px 0 0; padding-left: 18px; }
+td.vacio { text-align: center; color: #6b7280; }
+.paginacion { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 24px; }
+table.detalle td:nth-child(2), table.detalle td:nth-child(5), table.detalle td:nth-child(7) { white-space: nowrap; }

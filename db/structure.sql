@@ -164,7 +164,9 @@ CREATE TABLE public.categories (
     id bigint NOT NULL,
     name character varying NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    parent_id bigint,
+    CONSTRAINT categories_parent_distinto CHECK (((parent_id IS NULL) OR (parent_id <> id)))
 );
 
 
@@ -766,6 +768,13 @@ CREATE UNIQUE INDEX index_categories_on_name ON public.categories USING btree (n
 
 
 --
+-- Name: index_categories_on_parent_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_categories_on_parent_id ON public.categories USING btree (parent_id);
+
+
+--
 -- Name: index_inventario_auditoria_on_material_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -955,6 +964,14 @@ ALTER TABLE ONLY public.stocks
 
 
 --
+-- Name: categories fk_rails_82f48f7407; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.categories
+    ADD CONSTRAINT fk_rails_82f48f7407 FOREIGN KEY (parent_id) REFERENCES public.categories(id);
+
+
+--
 -- Name: materials fk_rails_891e258673; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -993,6 +1010,7 @@ ALTER TABLE ONLY public.stocks
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202200000'),
 ('20261202190100'),
 ('20261202190000'),
 ('20261202173000'),

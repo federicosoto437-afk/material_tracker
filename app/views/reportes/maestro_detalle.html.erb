@@ -1,0 +1,110 @@
+<% content_for :head do %>
+  <%= javascript_importmap_tags %>
+<% end %>
+
+<h1>Reporte maestro-detalle de materiales</h1>
+<p class="nota">Elige una categoría principal para ver sus materiales, proveedores y existencias por ubicación.</p>
+
+<%= turbo_frame_tag "maestro_detalle", data: { turbo_action: "advance" } do %>
+  <h2>Maestro: categorías principales</h2>
+  <table id="maestro" class="maestro">
+    <thead>
+      <tr>
+        <th>Categoría</th>
+        <th>Subcategorías</th>
+        <th>Materiales</th>
+        <th>Proveedores</th>
+        <th>Con stock bajo</th>
+        <th>Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @reporte.maestro.each do |fila| %>
+        <tr class="<%= "seleccionada" if fila["id"] == @reporte.categoria&.id %>">
+          <td><%= link_to fila["categoria"], reporte_maestro_detalle_path(categoria: fila["id"], stock_bajo: (1 if @reporte.solo_stock_bajo)) %></td>
+          <td><%= fila["subcategorias"] %></td>
+          <td><%= fila["materiales"] %></td>
+          <td><%= fila["proveedores"] %></td>
+          <td><%= fila["con_stock_bajo"] %></td>
+          <td><%= number_to_currency(fila["valor"]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% if @reporte.categoria %>
+    <section class="detalle-encabezado">
+      <h2>Detalle: <%= @reporte.categoria.name %></h2>
+      <p>
+        Subcategorías: <%= @reporte.subcategorias.presence&.join(", ") || "ninguna" %> ·
+        <%= @reporte.total_materiales %> materiales<%= " con stock bajo" if @reporte.solo_stock_bajo %>
+      </p>
+      <%= form_with url: reporte_maestro_detalle_path, method: :get, class: "filtros" do %>
+        <%= hidden_field_tag :categoria, @reporte.categoria.id %>
+        <label class="casilla">
+          <%= check_box_tag :stock_bajo, 1, @reporte.solo_stock_bajo %>
+          Solo materiales con stock bajo
+        </label>
+        <%= submit_tag "Aplicar", name: nil %>
+      <% end %>
+    </section>
+
+    <table id="detalle" class="detalle">
+      <thead>
+        <tr>
+          <th>Subcategoría</th>
+          <th>SKU</th>
+          <th>Material</th>
+          <th>Proveedor</th>
+          <th>Cantidad</th>
+          <th>Mínimo</th>
+          <th>Valor</th>
+          <th>Existencias por ubicación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @reporte.detalle.empty? %>
+          <tr><td colspan="8" class="vacio">No hay materiales para mostrar.</td></tr>
+        <% end %>
+        <% @reporte.detalle.each do |fila| %>
+          <tr class="<%= "bajo" if fila["stock_bajo"] %>">
+            <td><%= fila["subcategoria"] %></td>
+            <td><%= fila["sku"] %></td>
+            <td><%= fila["material"] %></td>
+            <td>
+              <%= fila["proveedor"] %>
+              <small class="contacto"><%= [fila["contacto"], fila["telefono"]].compact.join(" · ") %></small>
+            </td>
+            <td><%= number_with_precision(fila["cantidad"], precision: 2, delimiter: ",") %> <%= fila["unidad"] %></td>
+            <td><%= number_with_precision(fila["minimo"], precision: 2, delimiter: ",") %></td>
+            <td><%= number_to_currency(fila["valor"]) %></td>
+            <td>
+              <% if fila["existencias"].empty? %>
+                Sin existencias
+              <% else %>
+                <details>
+                  <summary><%= pluralize(fila["existencias"].size, "ubicación", plural: "ubicaciones") %></summary>
+                  <ul class="existencias">
+                    <% fila["existencias"].each do |existencia| %>
+                      <li><%= existencia["almacen"] %> · <%= existencia["ubicacion"] %>: <%= number_with_precision(existencia["cantidad"], precision: 2, delimiter: ",") %></li>
+                    <% end %>
+                  </ul>
+                </details>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <nav class="paginacion">
+      <% if @reporte.pagina_anterior %>
+        <%= link_to "Anterior", reporte_maestro_detalle_path(categoria: @reporte.categoria.id, stock_bajo: (1 if @reporte.solo_stock_bajo), pagina: @reporte.pagina_anterior) %>
+      <% end %>
+      <span>Página <%= @reporte.pagina %> de <%= @reporte.total_paginas %></span>
+      <% if @reporte.pagina_siguiente %>
+        <%= link_to "Siguiente", reporte_maestro_detalle_path(categoria: @reporte.categoria.id, stock_bajo: (1 if @reporte.solo_stock_bajo), pagina: @reporte.pagina_siguiente) %>
+      <% end %>
+    </nav>
+  <% end %>
+<% end %>

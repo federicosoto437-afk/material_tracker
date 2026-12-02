@@ -17,6 +17,7 @@
         <%= link_to "Conciliación", conciliacion_path %>
         <%= link_to "Reporte", reporte_inventario_path %>
         <%= link_to "Reporte por bandas", reporte_bandas_path %>
+        <%= link_to "Maestro-detalle", reporte_maestro_detalle_path %>
         <span><%= usuario_actual.name %> (<%= usuario_actual.role %>)</span>
         <%= button_to "Salir", logout_path, method: :delete, class: "boton-secundario" %>
       </nav>

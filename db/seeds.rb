@@ -34,6 +34,10 @@ cementos = Category.find_or_create_by!(name: "Cementos")
 aceros_tipo = Category.find_or_create_by!(name: "Aceros")
 agregados = Category.find_or_create_by!(name: "Agregados")
 mamposteria = Category.find_or_create_by!(name: "Mampostería")
+obra_gris = Category.find_or_create_by!(name: "Obra gris")
+estructura = Category.find_or_create_by!(name: "Estructura")
+[cementos, agregados, mamposteria].each { |categoria| categoria.update!(parent: obra_gris) if categoria.parent_id.nil? }
+aceros_tipo.update!(parent: estructura) if aceros_tipo.parent_id.nil?
 
 cemento = Material.find_or_create_by!(sku: "CEM-50") do |material|
   material.name = "Cemento gris 50 kg"

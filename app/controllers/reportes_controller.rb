@@ -27,6 +27,11 @@ class ReportesController < WebController
     end
   end
 
+  def maestro_detalle
+    @reporte = ReporteMaestroDetalle.new(categoria_id: params[:categoria], solo_stock_bajo: params[:stock_bajo], pagina: params[:pagina])
+    @reporte.categoria
+  end
+
   def actualizar
     ActualizarReporteInventarioJob.perform_async
     redirect_to reporte_bandas_path(filtros), notice: "Actualización enviada a Sidekiq"
