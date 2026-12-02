@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   delete "logout", to: "sesiones#destroy"
   get "inventario", to: "inventario#index"
   get "conciliacion", to: "conciliacion#index"
+  get "reportes/inventario", to: "reportes#inventario", as: :reporte_inventario
   resources :movimientos, only: [:new, :create]
 
   resource :session, only: [:create, :destroy]

@@ -5,3 +5,4 @@ cemento:
   unit_cost: 185.50
   min_stock: 100
   supplier: cementos
+  category: cementos

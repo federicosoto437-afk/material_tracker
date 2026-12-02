@@ -1,7 +1,8 @@
 BEGIN;
 
 INSERT INTO suppliers (name, created_at, updated_at) VALUES ('Proveedor de prueba', NOW(), NOW()) RETURNING id AS proveedor \gset
-INSERT INTO materials (sku, name, unit, unit_cost, min_stock, supplier_id, created_at, updated_at) VALUES ('PRB-01', 'Material de prueba', 'pieza', 10, 5, :proveedor, NOW(), NOW()) RETURNING id AS material \gset
+INSERT INTO categories (name, created_at, updated_at) VALUES ('Tipo de prueba', NOW(), NOW()) RETURNING id AS tipo \gset
+INSERT INTO materials (sku, name, unit, unit_cost, min_stock, supplier_id, category_id, created_at, updated_at) VALUES ('PRB-01', 'Material de prueba', 'pieza', 10, 5, :proveedor, :tipo, NOW(), NOW()) RETURNING id AS material \gset
 INSERT INTO warehouses (name, location, created_at, updated_at) VALUES ('Almacen de prueba', 'Docker', NOW(), NOW()) RETURNING id AS almacen \gset
 INSERT INTO users (name, email, password_digest, role, created_at, updated_at) VALUES ('Usuario de prueba', 'prueba@constructify.com', 'x', 'almacenista', NOW(), NOW()) RETURNING id AS usuario \gset
 

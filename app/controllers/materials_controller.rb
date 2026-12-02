@@ -43,7 +43,7 @@ class MaterialsController < ApplicationController
   end
 
   def material_params
-    params.expect(material: [:sku, :name, :unit, :unit_cost, :min_stock, :supplier_id])
+    params.expect(material: [:sku, :name, :unit, :unit_cost, :min_stock, :supplier_id, :category_id])
   end
 
   def material_json(material)

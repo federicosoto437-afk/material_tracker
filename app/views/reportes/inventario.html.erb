@@ -1,0 +1,72 @@
+<h1>Reporte de inventario por tipo</h1>
+
+<%= form_with url: reporte_inventario_path, method: :get, class: "filtros" do %>
+  <%= select_tag :categoria, options_from_collection_for_select(@categorias, :id, :name, @reporte.categoria_id), include_blank: "Todos los tipos" %>
+  <%= submit_tag "Filtrar", name: nil %>
+  <%= link_to "Exportar CSV", reporte_inventario_path(format: :csv, categoria: @reporte.categoria_id), class: "boton-exportar" %>
+<% end %>
+
+<h2>Resumen por tipo</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Materiales</th>
+      <th>Con stock bajo</th>
+      <th>Valor total</th>
+      <th>Participación</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @reporte.resumen.each do |fila| %>
+      <% porcentaje = @reporte.valor_total.zero? ? 0 : (fila["valor_total"].to_d / @reporte.valor_total * 100).round(1) %>
+      <tr>
+        <td><%= fila["tipo"] %></td>
+        <td><%= fila["materiales"] %></td>
+        <td><%= fila["con_stock_bajo"] %></td>
+        <td><%= number_to_currency(fila["valor_total"]) %></td>
+        <td>
+          <div class="barra-grafica"><span style="width: <%= porcentaje %>%"></span></div>
+          <%= porcentaje %>%
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th>Total</th>
+      <th><%= @reporte.detalle.size %></th>
+      <th><%= @reporte.detalle.count { |fila| fila["estado"] == "Stock bajo" } %></th>
+      <th><%= number_to_currency(@reporte.valor_total) %></th>
+      <th></th>
+    </tr>
+  </tfoot>
+</table>
+
+<h2>Detalle por material</h2>
+<table id="detalle">
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>SKU</th>
+      <th>Material</th>
+      <th>Cantidad</th>
+      <th>Mínimo</th>
+      <th>Valor</th>
+      <th>Estado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @reporte.detalle.each do |fila| %>
+      <tr class="<%= "bajo" if fila["estado"] == "Stock bajo" %>">
+        <td><%= fila["tipo"] %></td>
+        <td><%= fila["sku"] %></td>
+        <td><%= fila["material"] %></td>
+        <td><%= number_with_precision(fila["cantidad"], precision: 2) %> <%= fila["unidad"] %></td>
+        <td><%= number_with_precision(fila["minimo"], precision: 2) %></td>
+        <td><%= number_to_currency(fila["valor"]) %></td>
+        <td><%= fila["estado"] %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

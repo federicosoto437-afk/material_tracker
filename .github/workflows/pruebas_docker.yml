@@ -58,5 +58,8 @@ jobs:
       - name: Probar el disparador en el contenedor
         run: psql -h localhost -U material_tracker -d material_tracker_test -f db/pruebas_disparador.sql
 
+      - name: Verificar el reporte por tipo en el contenedor
+        run: psql -h localhost -U material_tracker -d material_tracker_test -f db/reporte_inventario_por_tipo.sql
+
       - name: Ejecutar las pruebas
         run: bundle exec rails test

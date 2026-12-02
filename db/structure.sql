@@ -157,6 +157,37 @@ CREATE TABLE public.ar_internal_metadata (
 
 
 --
+-- Name: categories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.categories (
+    id bigint NOT NULL,
+    name character varying NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: categories_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.categories_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: categories_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.categories_id_seq OWNED BY public.categories.id;
+
+
+--
 -- Name: inventario; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -242,6 +273,7 @@ CREATE TABLE public.materials (
     supplier_id bigint NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    category_id bigint NOT NULL,
     CONSTRAINT materials_min_stock_check CHECK ((min_stock >= (0)::numeric)),
     CONSTRAINT materials_unit_cost_check CHECK ((unit_cost >= (0)::numeric))
 );
@@ -478,6 +510,13 @@ ALTER SEQUENCE public.warehouses_id_seq OWNED BY public.warehouses.id;
 
 
 --
+-- Name: categories id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.categories ALTER COLUMN id SET DEFAULT nextval('public.categories_id_seq'::regclass);
+
+
+--
 -- Name: inventario id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -539,6 +578,14 @@ ALTER TABLE ONLY public.warehouses ALTER COLUMN id SET DEFAULT nextval('public.w
 
 ALTER TABLE ONLY public.ar_internal_metadata
     ADD CONSTRAINT ar_internal_metadata_pkey PRIMARY KEY (key);
+
+
+--
+-- Name: categories categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.categories
+    ADD CONSTRAINT categories_pkey PRIMARY KEY (id);
 
 
 --
@@ -629,6 +676,13 @@ CREATE INDEX idx_movements_material_almacen_fecha ON public.movements USING btre
 
 
 --
+-- Name: index_categories_on_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_categories_on_name ON public.categories USING btree (name);
+
+
+--
 -- Name: index_inventario_auditoria_on_material_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -647,6 +701,13 @@ CREATE INDEX index_inventario_auditoria_on_material_id_and_registrado_en ON publ
 --
 
 CREATE INDEX index_inventario_auditoria_on_warehouse_id ON public.inventario_auditoria USING btree (warehouse_id);
+
+
+--
+-- Name: index_materials_on_category_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_materials_on_category_id ON public.materials USING btree (category_id);
 
 
 --
@@ -768,6 +829,14 @@ ALTER TABLE ONLY public.stocks
 
 
 --
+-- Name: materials fk_rails_891e258673; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.materials
+    ADD CONSTRAINT fk_rails_891e258673 FOREIGN KEY (category_id) REFERENCES public.categories(id);
+
+
+--
 -- Name: movements fk_rails_b16b3af240; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -790,6 +859,7 @@ ALTER TABLE ONLY public.movements
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202173000'),
 ('20261106142347'),
 ('20261105183313'),
 ('20261105175916'),

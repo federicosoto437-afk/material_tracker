@@ -1,5 +1,6 @@
 class Material < ApplicationRecord
   belongs_to :supplier
+  belongs_to :category
   has_many :stocks, dependent: :restrict_with_error
   has_many :warehouses, through: :stocks
   has_many :movements, dependent: :restrict_with_error
@@ -15,7 +16,8 @@ class Material < ApplicationRecord
   def stock_bajo?
     total_stock < min_stock
   end
-    def nivel_calculado(almacen: nil, hasta: nil)
+
+  def nivel_calculado(almacen: nil, hasta: nil)
     NivelInventario.de(id, almacen_id: almacen&.id, hasta: hasta)
   end
 end

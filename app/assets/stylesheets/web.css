@@ -16,3 +16,8 @@ input[type=submit], .boton-secundario { cursor: pointer; padding: 8px 16px; bord
 .aviso { padding: 10px 14px; border-radius: 6px; }
 .aviso.notice { background: #e7f6ec; }
 .aviso.alert { background: #fdecec; }
+.filtros { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 16px; }
+.boton-exportar { padding: 8px 16px; border-radius: 6px; background: #15803d; color: #fff; text-decoration: none; }
+.barra-grafica { display: inline-block; width: 120px; height: 10px; background: #e5e7eb; border-radius: 5px; vertical-align: middle; margin-right: 6px; }
+.barra-grafica span { display: block; height: 100%; background: #2563eb; border-radius: 5px; }
+tfoot th { background: #eef1f5; }

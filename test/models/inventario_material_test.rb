@@ -18,7 +18,7 @@ class InventarioMaterialTest < ActiveSupport::TestCase
   end
 
   test "un material sin existencias aparece como sin stock" do
-    Material.create!(sku: "ARE-01", name: "Arena de rio", unit: "m3", unit_cost: 350, min_stock: 10, supplier: suppliers(:cementos))
+    Material.create!(sku: "ARE-01", name: "Arena de rio", unit: "m3", unit_cost: 350, min_stock: 10, supplier: suppliers(:cementos), category: categories(:agregados))
     fila = InventarioMaterial.find_by(sku: "ARE-01")
     assert_equal "Sin stock", fila.estado
     assert_nil fila.almacen

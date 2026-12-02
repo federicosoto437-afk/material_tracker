@@ -68,3 +68,4 @@ end
 gem "bcrypt", "~> 3.1"
 
 gem "fiddle", "~> 1.1"
+gem "csv", "~> 3.3"
