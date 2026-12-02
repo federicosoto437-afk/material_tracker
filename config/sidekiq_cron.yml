@@ -1,0 +1,4 @@
+actualizar_reporte_inventario:
+  cron: "* * * * *"
+  class: "ActualizarReporteInventarioJob"
+  description: "Refresca cada minuto los datos del reporte de inventario por bandas"

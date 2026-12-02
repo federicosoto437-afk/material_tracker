@@ -1,3 +1,24 @@
+x-rails: &rails
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  environment:
+    DB_HOST: db
+    DB_USERNAME: material_tracker
+    DB_PASSWORD: postgres
+    PGPASSWORD: postgres
+    REDIS_URL: redis://redis:6379/0
+    PARALLEL_WORKERS: 1
+    CODESPACES: ${CODESPACES:-}
+  volumes:
+    - .:/rails
+    - bundle_dev:/usr/local/bundle
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
 services:
   db:
     image: postgres:18
@@ -12,25 +33,22 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-    environment:
-      DB_HOST: db
-      DB_USERNAME: material_tracker
-      DB_PASSWORD: postgres
-      PGPASSWORD: postgres
-      PARALLEL_WORKERS: 1
-      CODESPACES: ${CODESPACES:-}
-    volumes:
-      - .:/rails
-      - bundle_dev:/usr/local/bundle
+    <<: *rails
     ports:
       - "3000:3000"
-    depends_on:
-      db:
-        condition: service_healthy
+
+  sidekiq:
+    <<: *rails
+    command: ["bundle", "exec", "sidekiq"]
 
 volumes:
   pgdata_dev:

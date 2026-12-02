@@ -1,0 +1,62 @@
+<% content_for :head do %>
+  <%= javascript_importmap_tags %>
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+<% end %>
+<%= turbo_stream_from ReporteInventarioBandas::CANAL %>
+
+<section class="banda-documento">
+  <h1>Reporte de inventario de materiales</h1>
+  <p>Datos actualizados al <strong id="actualizado-en"><%= @reporte.actualizado_en&.strftime("%d/%m/%Y %H:%M:%S") || "sin datos" %></strong>. Sidekiq los refresca con cada movimiento y cada minuto.</p>
+  <p><%= @reporte.filas.size %> registros en <%= @reporte.grupos.size %> categorías · Valor total <%= number_to_currency(@reporte.valor_total) %></p>
+</section>
+
+<div class="acciones-reporte">
+  <%= form_with url: reporte_bandas_path, method: :get, class: "filtros" do %>
+    <%= select_tag :categoria, options_from_collection_for_select(@categorias, :id, :name, @reporte.categoria_id), include_blank: "Todas las categorías" %>
+    <%= select_tag :almacen, options_from_collection_for_select(@almacenes, :id, :name, @reporte.almacen_id), include_blank: "Todos los almacenes" %>
+    <%= submit_tag "Filtrar", name: nil %>
+    <%= link_to "Descargar PDF", reporte_bandas_path(format: :pdf, categoria: @reporte.categoria_id, almacen: @reporte.almacen_id), class: "boton-pdf", target: "_blank", data: { turbo: false } %>
+  <% end %>
+  <%= button_to "Actualizar ahora", actualizar_reporte_bandas_path, params: { categoria: @reporte.categoria_id, almacen: @reporte.almacen_id }.compact, class: "boton-secundario" %>
+</div>
+
+<table class="reporte-bandas">
+  <thead class="banda-pagina">
+    <tr>
+      <th>SKU</th>
+      <th>Material</th>
+      <th>Almacén</th>
+      <th>Ubicación</th>
+      <th>Cantidad</th>
+      <th>Valor</th>
+    </tr>
+  </thead>
+  <% @reporte.grupos.each do |grupo| %>
+    <tbody>
+      <tr class="banda-grupo">
+        <th colspan="6">Categoría: <%= grupo.categoria %></th>
+      </tr>
+      <% grupo.filas.each do |fila| %>
+        <tr class="banda-detalle">
+          <td><%= fila["sku"] %></td>
+          <td><%= fila["material"] %></td>
+          <td><%= fila["almacen"] %></td>
+          <td><%= fila["ubicacion"] %></td>
+          <td><%= number_with_precision(fila["cantidad"], precision: 2, delimiter: ",") %> <%= fila["unidad"] %></td>
+          <td><%= number_to_currency(fila["valor"]) %></td>
+        </tr>
+      <% end %>
+      <tr class="banda-pie-grupo">
+        <td colspan="5">Subtotal <%= grupo.categoria %>: <%= grupo.materiales %> materiales en <%= grupo.filas.size %> registros</td>
+        <td><%= number_to_currency(grupo.valor) %></td>
+      </tr>
+    </tbody>
+  <% end %>
+  <tfoot class="banda-pie-documento">
+    <tr>
+      <th colspan="5">Total general</th>
+      <th><%= number_to_currency(@reporte.valor_total) %></th>
+    </tr>
+  </tfoot>
+</table>

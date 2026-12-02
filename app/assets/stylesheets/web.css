@@ -21,3 +21,14 @@ input[type=submit], .boton-secundario { cursor: pointer; padding: 8px 16px; bord
 .barra-grafica { display: inline-block; width: 120px; height: 10px; background: #e5e7eb; border-radius: 5px; vertical-align: middle; margin-right: 6px; }
 .barra-grafica span { display: block; height: 100%; background: #2563eb; border-radius: 5px; }
 tfoot th { background: #eef1f5; }
+.banda-documento { background: #fff; border-left: 6px solid #1f3a5f; padding: 16px 20px; margin-bottom: 16px; }
+.banda-documento h1 { margin: 0 0 8px; color: #1f3a5f; }
+.banda-documento p { margin: 4px 0; color: #4b5563; }
+.acciones-reporte { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.acciones-reporte .filtros { margin-bottom: 0; flex-wrap: wrap; }
+.acciones-reporte form.button_to { flex-direction: row; }
+.boton-pdf { padding: 8px 16px; border-radius: 6px; background: #b91c1c; color: #fff; text-decoration: none; }
+.reporte-bandas thead.banda-pagina th { background: #1f3a5f; color: #fff; position: sticky; top: 0; }
+.reporte-bandas tr.banda-grupo th { background: #e8eef6; color: #1f3a5f; }
+.reporte-bandas tr.banda-pie-grupo td { background: #f3f4f6; font-weight: 600; text-align: right; }
+.reporte-bandas tfoot.banda-pie-documento th { background: #1f3a5f; color: #fff; text-align: right; }

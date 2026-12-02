@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <%= csrf_meta_tags %>
   <%= stylesheet_link_tag :app %>
+  <%= yield :head %>
 </head>
 <body>
   <header class="barra">
@@ -15,6 +16,7 @@
         <%= link_to "Registrar movimiento", new_movimiento_path %>
         <%= link_to "Conciliación", conciliacion_path %>
         <%= link_to "Reporte", reporte_inventario_path %>
+        <%= link_to "Reporte por bandas", reporte_bandas_path %>
         <span><%= usuario_actual.name %> (<%= usuario_actual.role %>)</span>
         <%= button_to "Salir", logout_path, method: :delete, class: "boton-secundario" %>
       </nav>

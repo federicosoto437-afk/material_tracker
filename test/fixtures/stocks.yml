@@ -2,3 +2,4 @@ cemento_central:
   material: cemento
   warehouse: central
   quantity: 50
+  location: pasillo_cemento

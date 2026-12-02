@@ -69,3 +69,11 @@ gem "bcrypt", "~> 3.1"
 
 gem "fiddle", "~> 1.1"
 gem "csv", "~> 3.3"
+gem "sidekiq", "~> 8.0"
+gem "sidekiq-cron", "~> 2.3"
+gem "redis", "~> 5.4"
+gem "prawn", "~> 2.5"
+
+group :test do
+  gem "pdf-reader", "~> 2.14"
+end

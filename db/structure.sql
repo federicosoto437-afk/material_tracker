@@ -290,6 +290,7 @@ CREATE TABLE public.stocks (
     quantity numeric(12,2) DEFAULT 0.0 NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    location_id bigint,
     CONSTRAINT stocks_quantity_check CHECK ((quantity >= (0)::numeric))
 );
 
@@ -352,6 +353,39 @@ CREATE VIEW public.inventario_materiales AS
 
 
 --
+-- Name: locations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.locations (
+    id bigint NOT NULL,
+    warehouse_id bigint NOT NULL,
+    code character varying NOT NULL,
+    description character varying,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: locations_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.locations_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: locations_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.locations_id_seq OWNED BY public.locations.id;
+
+
+--
 -- Name: materials_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -406,6 +440,32 @@ CREATE SEQUENCE public.movements_id_seq
 --
 
 ALTER SEQUENCE public.movements_id_seq OWNED BY public.movements.id;
+
+
+--
+-- Name: reporte_inventario_bandas; Type: MATERIALIZED VIEW; Schema: public; Owner: -
+--
+
+CREATE MATERIALIZED VIEW public.reporte_inventario_bandas AS
+ SELECT m.id AS material_id,
+    COALESCE(w.id, (0)::bigint) AS almacen_clave,
+    c.id AS categoria_id,
+    c.name AS categoria,
+    m.sku,
+    m.name AS material,
+    m.unit AS unidad,
+    w.id AS almacen_id,
+    COALESCE(w.name, 'Sin existencias'::character varying) AS almacen,
+    COALESCE(l.code, 'Sin ubicación asignada'::character varying) AS ubicacion,
+    COALESCE(s.quantity, (0)::numeric) AS cantidad,
+    round((COALESCE(s.quantity, (0)::numeric) * m.unit_cost), 2) AS valor,
+    now() AS generado_en
+   FROM ((((public.materials m
+     JOIN public.categories c ON ((c.id = m.category_id)))
+     LEFT JOIN public.stocks s ON ((s.material_id = m.id)))
+     LEFT JOIN public.warehouses w ON ((w.id = s.warehouse_id)))
+     LEFT JOIN public.locations l ON ((l.id = s.location_id)))
+  WITH NO DATA;
 
 
 --
@@ -531,6 +591,13 @@ ALTER TABLE ONLY public.inventario_auditoria ALTER COLUMN id SET DEFAULT nextval
 
 
 --
+-- Name: locations id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.locations ALTER COLUMN id SET DEFAULT nextval('public.locations_id_seq'::regclass);
+
+
+--
 -- Name: materials id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -610,6 +677,22 @@ ALTER TABLE ONLY public.inventario
 
 ALTER TABLE ONLY public.inventario
     ADD CONSTRAINT inventario_sku_key UNIQUE (sku);
+
+
+--
+-- Name: locations locations_id_warehouse_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.locations
+    ADD CONSTRAINT locations_id_warehouse_id_key UNIQUE (id, warehouse_id);
+
+
+--
+-- Name: locations locations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.locations
+    ADD CONSTRAINT locations_pkey PRIMARY KEY (id);
 
 
 --
@@ -704,6 +787,20 @@ CREATE INDEX index_inventario_auditoria_on_warehouse_id ON public.inventario_aud
 
 
 --
+-- Name: index_locations_on_warehouse_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_locations_on_warehouse_id ON public.locations USING btree (warehouse_id);
+
+
+--
+-- Name: index_locations_on_warehouse_id_and_code; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_locations_on_warehouse_id_and_code ON public.locations USING btree (warehouse_id, code);
+
+
+--
 -- Name: index_materials_on_category_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -743,6 +840,27 @@ CREATE INDEX index_movements_on_user_id ON public.movements USING btree (user_id
 --
 
 CREATE INDEX index_movements_on_warehouse_id ON public.movements USING btree (warehouse_id);
+
+
+--
+-- Name: index_reporte_inventario_bandas_orden; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_reporte_inventario_bandas_orden ON public.reporte_inventario_bandas USING btree (categoria, sku, almacen);
+
+
+--
+-- Name: index_reporte_inventario_bandas_unico; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_reporte_inventario_bandas_unico ON public.reporte_inventario_bandas USING btree (material_id, almacen_clave);
+
+
+--
+-- Name: index_stocks_on_location_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stocks_on_location_id ON public.stocks USING btree (location_id);
 
 
 --
@@ -813,6 +931,14 @@ ALTER TABLE ONLY public.inventario_auditoria
 
 
 --
+-- Name: locations fk_rails_5ca549b87e; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.locations
+    ADD CONSTRAINT fk_rails_5ca549b87e FOREIGN KEY (warehouse_id) REFERENCES public.warehouses(id);
+
+
+--
 -- Name: materials fk_rails_5df143144c; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -853,12 +979,22 @@ ALTER TABLE ONLY public.movements
 
 
 --
+-- Name: stocks fk_stocks_ubicacion_del_almacen; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stocks
+    ADD CONSTRAINT fk_stocks_ubicacion_del_almacen FOREIGN KEY (location_id, warehouse_id) REFERENCES public.locations(id, warehouse_id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202190100'),
+('20261202190000'),
 ('20261202173000'),
 ('20261106142347'),
 ('20261105183313'),
